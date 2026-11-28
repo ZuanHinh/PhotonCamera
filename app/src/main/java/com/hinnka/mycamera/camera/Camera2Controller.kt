@@ -6489,7 +6489,7 @@ class Camera2Controller(private val context: Context) {
             ),
             colorLayers = colorLayers,
             hlgInput = _state.value.useHlg10 && !useEnhancedStabilization,
-            orientationHintDegrees = resolveDedicatedVideoOrientationHintDegrees(orientationOffsetDegrees),
+            orientationHintDegrees = resolveDedicatedVideoOrientationHintDegrees(orientationOffsetDegrees).let { h -> if (java.io.File(context.getExternalFilesDir(null), "direct.txt").exists()) (h + getSensorOrientation()) % 360 else h },
             flipEncodedFrame = shouldFlipEncodedFrame,
             enhancedStabilization = useEnhancedStabilization,
             enhancedStabilizationStrength =
