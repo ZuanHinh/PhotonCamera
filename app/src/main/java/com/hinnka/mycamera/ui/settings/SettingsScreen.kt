@@ -1183,6 +1183,12 @@ fun SettingsScreen(
                         )
                         PhotoCapSetting()
 
+                        HorizontalDivider(
+                            color = Color.White.copy(alpha = 0.1f),
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                        DirectVideoSetting()
+
                         if (mainCameraIdOptions.size > 1) {
                             HorizontalDivider(
                                 color = Color.White.copy(alpha = 0.1f),

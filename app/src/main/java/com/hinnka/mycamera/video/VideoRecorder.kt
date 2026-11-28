@@ -155,7 +155,7 @@ class VideoRecorder(
         get() = isRecording
 
     private val directTest: Boolean
-        get() = java.io.File(context.getExternalFilesDir(null), "direct.txt").exists()
+        get() = try { com.hinnka.mycamera.camera.DirectMode.appliesTo(requestedCameraInputSize.width, requestedCameraInputSize.height) } catch (_: Throwable) { false }
 
     val cameraInputSurface: Surface?
         get() = (if (directTest) inputSurface else renderer?.inputSurface).takeIf {
