@@ -27,23 +27,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hinnka.mycamera.camera.DirectMode
+import com.hinnka.mycamera.camera.HuaweiFix
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DirectVideoSetting(modifier: Modifier = Modifier) {
+fun HuaweiFixSetting(modifier: Modifier = Modifier) {
+    if (!HuaweiFix.isHuawei()) return
     val context = LocalContext.current
-    var enabled by remember { mutableStateOf(DirectMode.getMode(context)) }
+    var selected by remember { mutableStateOf(HuaweiFix.get(context)) }
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "Quay trực tiếp (không LUT, thử nghiệm)",
+            text = "Huawei Fixes",
             color = Color.White,
             fontSize = 16.sp,
             fontWeight = FontWeight.Normal,
             modifier = Modifier.padding(bottom = 4.dp)
         )
         Text(
-            text = "Camera ghi thẳng vào bộ mã hóa như OpenCamera: hữu ích khi quay bằng đường thường bị đơ hoặc lỗi tương thích (như tele Huawei ở 4K). Đổi lại không có LUT, hiệu ứng màu và chống rung nâng cao. Chọn Chỉ 4K thì chỉ áp dụng khi quay 4K. Đổi xong hãy thoát hẳn rồi mở lại app.",
+            text = "Sửa lỗi riêng cho máy Huawei, mặc định None (không tự bật). Huawei Mate 20 Series gồm: quay 4K trực tiếp không LUT (tele không đơ), ảnh giới hạn 8MP (tele không đơ), cân bằng trắng thủ công bằng preset, nhãn ultrawide 14mm.",
             color = Color.White.copy(alpha = 0.6f),
             fontSize = 13.sp,
             lineHeight = 18.sp,
@@ -54,25 +55,25 @@ fun DirectVideoSetting(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            listOf(0 to "Tắt", 1 to "Chỉ 4K", 2 to "Mọi độ phân giải").forEach { (value, label) ->
-                val selected = enabled == value
+            listOf(0 to "None", 1 to "Huawei Mate 20 Series").forEach { (value, label) ->
+                val isSel = selected == value
                 Box(
                     modifier = Modifier
-                        .width(96.dp)
+                        .width(150.dp)
                         .height(40.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (selected) Color(0xFFFF6B35) else Color.White.copy(alpha = 0.1f))
+                        .background(if (isSel) Color(0xFFFF6B35) else Color.White.copy(alpha = 0.1f))
                         .clickable {
-                            DirectMode.setMode(context, value)
-                            enabled = value
+                            HuaweiFix.set(context, value)
+                            selected = value
                         },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = label,
-                        color = if (selected) Color.White else Color.White.copy(alpha = 0.7f),
+                        color = if (isSel) Color.White else Color.White.copy(alpha = 0.7f),
                         fontSize = 12.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
                         textAlign = TextAlign.Center
                     )
                 }

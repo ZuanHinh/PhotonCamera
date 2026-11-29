@@ -2,7 +2,6 @@ package com.hinnka.mycamera.camera
 
 import android.content.Context
 import android.util.Size
-import com.hinnka.mycamera.MyCameraApplication
 import com.hinnka.mycamera.utils.PLog
 
 object CapCompat {
@@ -10,16 +9,13 @@ object CapCompat {
     private const val KEY_MP = "photo_cap_mp"
 
     fun getMp(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).let { p -> if (p.contains(KEY_MP)) p.getInt(KEY_MP, 0) else (if (android.os.Build.MANUFACTURER.equals("HUAWEI", true) || android.os.Build.MANUFACTURER.equals("HONOR", true)) 8 else 0) }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_MP, 0)
 
     fun setMp(context: Context, mp: Int) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_MP, mp).apply()
     }
 
-    private fun capPixels(): Long? = try {
-        val mp = getMp(MyCameraApplication.instance)
-        if (mp > 0) mp * 1_000_000L else null
-    } catch (_: Throwable) { null }
+    private fun capPixels(): Long? = if (HuaweiFix.enabled()) 8_000_000L else null
 
     fun active(): Boolean = capPixels() != null
 

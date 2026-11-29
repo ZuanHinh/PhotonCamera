@@ -3,13 +3,6 @@ package com.hinnka.mycamera.camera
 import com.hinnka.mycamera.video.VideoResolutionPreset
 
 object TeleGuard {
-    private const val MAX_ZOOM = 2.95f
-
-    fun maxZoom(isVideo: Boolean, resolution: VideoResolutionPreset): Float {
-        if (DirectMode.forResolution(resolution)) return Float.MAX_VALUE
-        val maker = android.os.Build.MANUFACTURER
-        val huawei = maker.equals("HUAWEI", true) || maker.equals("HONOR", true)
-        val large = resolution == VideoResolutionPreset.UHD_2160P
-        return if (huawei && isVideo && large) MAX_ZOOM else Float.MAX_VALUE
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun maxZoom(isVideo: Boolean, resolution: VideoResolutionPreset): Float = Float.MAX_VALUE
 }
