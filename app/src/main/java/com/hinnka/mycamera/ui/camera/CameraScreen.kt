@@ -103,7 +103,7 @@ enum class ActivePanel {
 }
 
 private const val InitialPreviewTransitionDelayMillis = 150L
-private const val PreviewTransitionRevealDurationMillis = 800
+private const val PreviewTransitionRevealDurationMillis = 250
 private const val ZoomStopAnimationCompletionThreshold = 0.001f
 private const val RawCaptureTapDebounceMillis = 1000L
 private const val DefaultShutterSpeedNs = 1_000_000_000f / 60f
@@ -455,7 +455,7 @@ fun CameraScreen(
             else -> 0f
         },
         animationSpec = if (previewTransitionActive && !previewTransitionRevealing) {
-            snap()
+            tween(durationMillis = 100, easing = androidx.compose.animation.core.LinearEasing)
         } else {
             tween(
                 durationMillis = PreviewTransitionRevealDurationMillis,
@@ -483,17 +483,11 @@ fun CameraScreen(
             progress.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(
-                    durationMillis = resolveZoomStopAnimationDurationMillis(startZoom, targetZoom),
-                    easing = FastOutSlowInEasing
+                    durationMillis = 750,
+                    easing = androidx.compose.animation.core.LinearOutSlowInEasing
                 )
             ) {
-                viewModel.setZoomRatio(
-                    interpolateZoomRatio(
-                        startZoom = startZoom,
-                        targetZoom = targetZoom,
-                        progress = value
-                    )
-                )
+                viewModel.setZoomRatio(if (startZoom > 0f && targetZoom > 0f) (startZoom * Math.pow((targetZoom / startZoom).toDouble(), value.toDouble())).toFloat() else startZoom + (targetZoom - startZoom) * value)
             }
             viewModel.setZoomRatio(targetZoom)
         }
@@ -1188,7 +1182,7 @@ fun CameraScreen(
                                 .fillMaxHeight(0.5f)
                                 .align(Alignment.TopCenter)
                                 .graphicsLayer {
-                                    translationY = -size.height * (1f - previewTransitionCoverFractionState.value)
+                                    alpha = previewTransitionCoverFractionState.value
                                 }
                                 .background(Color.Black)
                         )
@@ -1198,7 +1192,7 @@ fun CameraScreen(
                                 .fillMaxHeight(0.5f)
                                 .align(Alignment.BottomCenter)
                                 .graphicsLayer {
-                                    translationY = size.height * (1f - previewTransitionCoverFractionState.value)
+                                    alpha = previewTransitionCoverFractionState.value
                                 }
                                 .background(Color.Black)
                         )
