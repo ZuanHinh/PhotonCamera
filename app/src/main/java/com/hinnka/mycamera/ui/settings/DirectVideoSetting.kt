@@ -32,19 +32,18 @@ import com.hinnka.mycamera.camera.DirectMode
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DirectVideoSetting(modifier: Modifier = Modifier) {
-    if (!DirectMode.isHuawei()) return
     val context = LocalContext.current
-    var enabled by remember { mutableStateOf(DirectMode.getEnabled(context)) }
+    var enabled by remember { mutableStateOf(DirectMode.getMode(context)) }
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "Quay 4K trực tiếp (Huawei, không LUT)",
+            text = "Quay trực tiếp (không LUT, thử nghiệm)",
             color = Color.White,
             fontSize = 16.sp,
             fontWeight = FontWeight.Normal,
             modifier = Modifier.padding(bottom = 4.dp)
         )
         Text(
-            text = "Chỉ áp dụng khi quay 4K: camera ghi thẳng vào bộ mã hóa như OpenCamera để zoom qua tele (3x) không bị đơ và giữ chống rung quang học. Đổi lại không có LUT và hiệu ứng màu. Đổi xong hãy thoát hẳn rồi mở lại app.",
+            text = "Camera ghi thẳng vào bộ mã hóa như OpenCamera: hữu ích khi quay bằng đường thường bị đơ hoặc lỗi tương thích (như tele Huawei ở 4K). Đổi lại không có LUT, hiệu ứng màu và chống rung nâng cao. Chọn Chỉ 4K thì chỉ áp dụng khi quay 4K. Đổi xong hãy thoát hẳn rồi mở lại app.",
             color = Color.White.copy(alpha = 0.6f),
             fontSize = 13.sp,
             lineHeight = 18.sp,
@@ -55,7 +54,7 @@ fun DirectVideoSetting(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            listOf(false to "Tắt", true to "Bật").forEach { (value, label) ->
+            listOf(0 to "Tắt", 1 to "Chỉ 4K", 2 to "Mọi độ phân giải").forEach { (value, label) ->
                 val selected = enabled == value
                 Box(
                     modifier = Modifier
@@ -64,7 +63,7 @@ fun DirectVideoSetting(modifier: Modifier = Modifier) {
                         .clip(RoundedCornerShape(8.dp))
                         .background(if (selected) Color(0xFFFF6B35) else Color.White.copy(alpha = 0.1f))
                         .clickable {
-                            DirectMode.setEnabled(context, value)
+                            DirectMode.setMode(context, value)
                             enabled = value
                         },
                     contentAlignment = Alignment.Center

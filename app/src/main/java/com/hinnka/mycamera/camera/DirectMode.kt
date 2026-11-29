@@ -6,29 +6,39 @@ import com.hinnka.mycamera.video.VideoResolutionPreset
 
 object DirectMode {
     private const val PREFS = "photon_compat"
-    private const val KEY = "direct_4k"
+    private const val KEY_MODE = "direct_mode"
+    private const val KEY_OLD = "direct_4k"
 
     fun isHuawei(): Boolean {
         val maker = android.os.Build.MANUFACTURER
         return maker.equals("HUAWEI", true) || maker.equals("HONOR", true)
     }
 
-    fun getEnabled(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY, false)
-
-    fun setEnabled(context: Context, value: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, value).apply()
+    fun getMode(context: Context): Int {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (p.contains(KEY_MODE)) return p.getInt(KEY_MODE, 0)
+        return if (p.getBoolean(KEY_OLD, false)) 1 else 0
     }
 
-    fun enabled(): Boolean = try {
-        isHuawei() && getEnabled(MyCameraApplication.instance)
+    fun setMode(context: Context, mode: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_MODE, mode).apply()
+    }
+
+    private fun mode(): Int = try {
+        getMode(MyCameraApplication.instance)
     } catch (_: Throwable) {
-        false
+        0
     }
 
-    fun forResolution(resolution: VideoResolutionPreset): Boolean =
-        enabled() && resolution == VideoResolutionPreset.UHD_2160P
+    fun forResolution(resolution: VideoResolutionPreset): Boolean = when (mode()) {
+        2 -> true
+        1 -> resolution == VideoResolutionPreset.UHD_2160P
+        else -> false
+    }
 
-    fun appliesTo(width: Int, height: Int): Boolean =
-        enabled() && maxOf(width, height) >= 3840
+    fun appliesTo(width: Int, height: Int): Boolean = when (mode()) {
+        2 -> true
+        1 -> maxOf(width, height) >= 3840
+        else -> false
+    }
 }
