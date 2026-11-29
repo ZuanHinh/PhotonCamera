@@ -16,6 +16,7 @@ object PLog {
 
     // 使用线程安全的队列存储日志
     private val logQueue = ConcurrentLinkedQueue<LogEntry>()
+    private val logCount = java.util.concurrent.atomic.AtomicInteger(0)
 
     // 日志等级
     enum class LogLevel {
@@ -112,10 +113,11 @@ object PLog {
         )
 
         logQueue.offer(entry)
+        logCount.incrementAndGet()
 
         // 如果超过最大数量，移除最早的日志
-        while (logQueue.size > MAX_LOG_SIZE) {
-            logQueue.poll()
+        while (logCount.get() > MAX_LOG_SIZE) {
+            if (logQueue.poll() != null) logCount.decrementAndGet() else break
         }
     }
 
